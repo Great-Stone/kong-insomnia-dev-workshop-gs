@@ -11,7 +11,7 @@ collection:
     meta:
       id: fld_0ef385e1dfcd4eb896f4e534c1161988
       created: 1796800555102
-      modified: 1796811936708
+      modified: 1796812551674
       sortKey: -1796800555102
       description: Create, list, fetch, credit, and debit accounts
     children:
@@ -19,7 +19,7 @@ collection:
         meta:
           id: fld_0135549c8e4949f6b6d726ec31a84b68
           created: 1796800706641
-          modified: 1796811805872
+          modified: 1796812551674
           sortKey: -1796800712232
           description: ""
         children:
@@ -108,6 +108,36 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{ _.base_url }}/accounts/:accountId"
+            name: Delete an account
+            meta:
+              id: req_c856696dbc294b21b65231a4aca7bc8b
+              created: 1796812420386
+              modified: 1796812526531
+              isPrivate: false
+              description: ""
+              sortKey: -1796812420386
+            method: DELETE
+            scripts:
+              afterResponse: |-
+                // Remove accountId from environment
+                insomnia.environment.unset("accountId");
+
+                // Test HTTP Response code is expected 204
+                insomnia.test('Status code is 204', () => {
+                  insomnia.expect(insomnia.response.code).to.equal(204);
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+            pathParameters:
+              - name: accountId
+                value: "{{ _.accountId }}"
       - name: Balance
         meta:
           id: fld_23a3d99ee9b14c5f884ad358c54151c6
@@ -273,13 +303,13 @@ cookieJar:
   meta:
     id: jar_0148ef329a72ce2725844570aa3d9d9a5b7fee3f
     created: 1796797535949
-    modified: 1796811936708
+    modified: 1796812551673
 environments:
   name: Base Environment
   meta:
     id: env_0148ef329a72ce2725844570aa3d9d9a5b7fee3f
     created: 1796797535948
-    modified: 1796811936708
+    modified: 1796812551673
     isPrivate: false
   data:
     base_url: "{{ _.scheme }}://{{ _.host }}{{ _.base_path }}"
@@ -288,21 +318,20 @@ environments:
       meta:
         id: env_e990b3192b544eaa9a5cd95beaf803e4
         created: 1796800555101
-        modified: 1796811936708
+        modified: 1796812551673
         isPrivate: false
         sortKey: 1796800555101
       data:
         scheme: http
         base_path: ""
         host: localhost:8081
-        accountId: 5fa54ef8-5b32-4d5b-9f33-f66a2a8adb79
 spec:
   contents:
     openapi: 3.1.0
     info:
       title: Accounts API
       description: Kong Bank account information and balances (workshop lab).
-      version: 1.0.0
+      version: 1.1.0
       contact:
         name: Accounts API Team
         email: accounts-api@example.com
@@ -412,6 +441,17 @@ spec:
                 application/json:
                   schema:
                     $ref: "#/components/schemas/ErrorResponse"
+        delete:
+          tags:
+            - accounts
+          operationId: deleteAccount
+          summary: Delete an account
+          description: Permanently removes the specified account. Cannot be undone.
+          parameters:
+            - $ref: "#/components/parameters/AccountId"
+          responses:
+            "204":
+              description: Account successfully deleted
       /accounts/{account_id}/debit:
         post:
           tags:
@@ -563,7 +603,7 @@ spec:
   meta:
     id: spc_99a891cbd793469b88dbbf6b8acdb4f9
     created: 1796797552119
-    modified: 1796799340582
+    modified: 1796812297266
 headers:
   - name: Content-Type
     value: application/json
