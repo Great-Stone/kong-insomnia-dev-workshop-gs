@@ -4,21 +4,228 @@ name: accounts-service
 meta:
   id: wrk_415adf7a53e6471aa206c9b9baef3dcf
   created: 1796797535945
-  modified: 1796797535945
-  description: ""
+  modified: 1796800807537
+  description: Kong Bank Accounts API - workshop collection
+collection:
+  - name: accounts
+    meta:
+      id: fld_0ef385e1dfcd4eb896f4e534c1161988
+      created: 1796800555102
+      modified: 1796806677801
+      sortKey: -1796800555102
+      description: Create, list, fetch, credit, and debit accounts
+    children:
+      - name: Accounts
+        meta:
+          id: fld_0135549c8e4949f6b6d726ec31a84b68
+          created: 1796800706641
+          modified: 1796806677801
+          sortKey: -1796800712232
+          description: ""
+        children:
+          - url: "{{ _.base_url }}/accounts"
+            name: List all accounts
+            meta:
+              id: req_3ccd9b6e8ec343df9c9a86862440aa60
+              created: 1796800555103
+              modified: 1796800736002
+              isPrivate: false
+              description: Returns every account with type and balance.
+              sortKey: -1796800727419
+            method: GET
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.base_url }}/accounts"
+            name: Create a new account
+            meta:
+              id: req_d61eb7227e254e15b5d7916b5a29f5b1
+              created: 1796800555103
+              modified: 1796806675116
+              isPrivate: false
+              description: Creates an account with an initial balance. Account ID is generated
+                server-side.
+              sortKey: -1796800727319
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                	"type": "checking",
+                	"initial_balance": 1000
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+                disabled: false
+            scripts:
+              afterResponse: >-
+                const jsonBody = insomnia.response.json();
+
+
+                insomnia.test("create returns 201", () => {
+                  insomnia.expect(insomnia.response.code).to.eql(201);
+                });
+
+
+                if (insomnia.response.code === 201 && jsonBody &&
+                jsonBody.account_id) {
+                  insomnia.environment.set("accountId", jsonBody.account_id);
+                  console.log("captured accountId:", jsonBody.account_id);
+                }
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: Balance
+        meta:
+          id: fld_23a3d99ee9b14c5f884ad358c54151c6
+          created: 1796800712132
+          modified: 1796800712132
+          sortKey: -1796800712132
+          description: ""
+        children:
+          - url: "{{ _.base_url }}/accounts/:account_id/credit"
+            name: Credit an account
+            meta:
+              id: req_29e5ffebc5c54352b5520d205dd680b8
+              created: 1796800555104
+              modified: 1796804501505
+              isPrivate: false
+              description: Increases the account balance by the specified amount.
+              sortKey: -1796800723844
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "amount": 0
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+                disabled: false
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.base_url }}/accounts/:account_id/debit"
+            name: Debit an account
+            meta:
+              id: req_82a144dd18364c6c8735e001e9a2cd9e
+              created: 1796800555104
+              modified: 1796800723835
+              isPrivate: false
+              description: Decreases the account balance by the specified amount.
+              sortKey: -1796800723794
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "amount": 0
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+                disabled: false
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{ _.base_url }}/accounts/:account_id"
+            name: Retrieve a single account
+            meta:
+              id: req_f7793b1bee65452f8299d91631ddace7
+              created: 1796800555104
+              modified: 1796807069134
+              isPrivate: false
+              description: Returns details for the specified account including current
+                balance.
+              sortKey: -1796800723894
+            method: GET
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+            pathParameters:
+              - name: account_id
+                value: "{{ _.accountId }}"
+  - name: health
+    meta:
+      id: fld_882d4b5c05d94565aa3ede6fbd2bf1fd
+      created: 1796800555102
+      modified: 1796800555102
+      sortKey: -1796800555102
+      description: Service health check
+    children:
+      - url: "{{ _.base_url }}/health"
+        name: Health check endpoint
+        meta:
+          id: req_ff484e01bc1b4c72863b7b0cf717b63c
+          created: 1796800555103
+          modified: 1796800555103
+          isPrivate: false
+          description: Returns the API's health status.
+          sortKey: -1796800555103
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
 cookieJar:
   name: Default Jar
   meta:
     id: jar_0148ef329a72ce2725844570aa3d9d9a5b7fee3f
     created: 1796797535949
-    modified: 1796797535949
+    modified: 1796806677800
 environments:
   name: Base Environment
   meta:
     id: env_0148ef329a72ce2725844570aa3d9d9a5b7fee3f
     created: 1796797535948
-    modified: 1796797535948
+    modified: 1796806677801
     isPrivate: false
+  data:
+    base_url: "{{ _.scheme }}://{{ _.host }}{{ _.base_path }}"
+  subEnvironments:
+    - name: OpenAPI env localhost:8081
+      meta:
+        id: env_e990b3192b544eaa9a5cd95beaf803e4
+        created: 1796800555101
+        modified: 1796806677800
+        isPrivate: false
+        sortKey: 1796800555101
+      data:
+        scheme: http
+        base_path: ""
+        host: localhost:8081
+        accountId: ff79a598-b12e-4850-9a6c-be035d70af94
 spec:
   contents:
     openapi: 3.1.0
@@ -287,3 +494,8 @@ spec:
     id: spc_99a891cbd793469b88dbbf6b8acdb4f9
     created: 1796797552119
     modified: 1796799340582
+headers:
+  - name: Content-Type
+    value: application/json
+    description: ""
+    disabled: false
