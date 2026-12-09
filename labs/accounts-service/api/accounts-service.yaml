@@ -11,7 +11,7 @@ collection:
     meta:
       id: fld_0ef385e1dfcd4eb896f4e534c1161988
       created: 1796800555102
-      modified: 1796806677801
+      modified: 1796811936708
       sortKey: -1796800555102
       description: Create, list, fetch, credit, and debit accounts
     children:
@@ -19,7 +19,7 @@ collection:
         meta:
           id: fld_0135549c8e4949f6b6d726ec31a84b68
           created: 1796800706641
-          modified: 1796806677801
+          modified: 1796811805872
           sortKey: -1796800712232
           description: ""
         children:
@@ -28,11 +28,26 @@ collection:
             meta:
               id: req_3ccd9b6e8ec343df9c9a86862440aa60
               created: 1796800555103
-              modified: 1796800736002
+              modified: 1796811805187
               isPrivate: false
               description: Returns every account with type and balance.
               sortKey: -1796800727419
             method: GET
+            scripts:
+              afterResponse: |-
+                // Test HTTP Response code is expected 200
+                insomnia.test('Status code is 200', () => {
+                  insomnia.expect(insomnia.response.code).to.equal(200);
+                });
+
+                // Test HTTP Response Body conforms to Schema
+                insomnia.test('Response is an array of accounts', () => {
+                  const accounts = insomnia.response.json();
+                  insomnia.expect(accounts).to.be.an('array');
+                  if (accounts.length > 0) {
+                    insomnia.expect(accounts[0]).to.have.property('account_id');
+                  }
+                });
             settings:
               renderRequestBody: true
               encodeUrl: true
@@ -46,7 +61,7 @@ collection:
             meta:
               id: req_d61eb7227e254e15b5d7916b5a29f5b1
               created: 1796800555103
-              modified: 1796806675116
+              modified: 1796811693292
               isPrivate: false
               description: Creates an account with an initial balance. Account ID is generated
                 server-side.
@@ -73,6 +88,13 @@ collection:
                 });
 
 
+                insomnia.test("Account has expected properties", () => {
+                  insomnia.expect(jsonBody).to.have.property("account_id").that.is.a("string");
+                  insomnia.expect(jsonBody).to.have.property("type").that.is.a("string");
+                  insomnia.expect(jsonBody).to.have.property("balance").that.is.a("number");
+                });
+
+
                 if (insomnia.response.code === 201 && jsonBody &&
                 jsonBody.account_id) {
                   insomnia.environment.set("accountId", jsonBody.account_id);
@@ -90,7 +112,7 @@ collection:
         meta:
           id: fld_23a3d99ee9b14c5f884ad358c54151c6
           created: 1796800712132
-          modified: 1796800712132
+          modified: 1796811936708
           sortKey: -1796800712132
           description: ""
         children:
@@ -99,7 +121,7 @@ collection:
             meta:
               id: req_29e5ffebc5c54352b5520d205dd680b8
               created: 1796800555104
-              modified: 1796804501505
+              modified: 1796811881148
               isPrivate: false
               description: Increases the account balance by the specified amount.
               sortKey: -1796800723844
@@ -108,12 +130,26 @@ collection:
               mimeType: application/json
               text: |-
                 {
-                  "amount": 0
+                  "amount": 200
                 }
             headers:
               - name: Content-Type
                 value: application/json
                 disabled: false
+            scripts:
+              afterResponse: >-
+                // Test HTTP Response code is expected 200
+
+                insomnia.test('Status code is 200', () => {
+                  insomnia.expect(insomnia.response.code).to.equal(200);
+                });
+
+
+                // Test response has numeric balance property
+
+                insomnia.test('Response has numeric balance', () => {
+                  insomnia.expect(insomnia.response.json()).to.have.property('balance').that.is.a('number');
+                });
             settings:
               renderRequestBody: true
               encodeUrl: true
@@ -122,12 +158,15 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+            pathParameters:
+              - name: account_id
+                value: "{{.accountId}}"
           - url: "{{ _.base_url }}/accounts/:account_id/debit"
             name: Debit an account
             meta:
               id: req_82a144dd18364c6c8735e001e9a2cd9e
               created: 1796800555104
-              modified: 1796800723835
+              modified: 1796811935784
               isPrivate: false
               description: Decreases the account balance by the specified amount.
               sortKey: -1796800723794
@@ -136,12 +175,26 @@ collection:
               mimeType: application/json
               text: |-
                 {
-                  "amount": 0
+                  "amount": 100
                 }
             headers:
               - name: Content-Type
                 value: application/json
                 disabled: false
+            scripts:
+              afterResponse: >-
+                // Test HTTP Response code is expected 200
+
+                insomnia.test('Status code is 200', () => {
+                  insomnia.expect(insomnia.response.code).to.equal(200);
+                });
+
+
+                // Test response has numeric balance property
+
+                insomnia.test('Response has numeric balance', () => {
+                  insomnia.expect(insomnia.response.json()).to.have.property('balance').that.is.a('number');
+                });
             settings:
               renderRequestBody: true
               encodeUrl: true
@@ -150,6 +203,9 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+            pathParameters:
+              - name: account_id
+                value: "{{.accountId}}"
           - url: "{{ _.base_url }}/accounts/:account_id"
             name: Retrieve a single account
             meta:
@@ -176,7 +232,7 @@ collection:
     meta:
       id: fld_882d4b5c05d94565aa3ede6fbd2bf1fd
       created: 1796800555102
-      modified: 1796800555102
+      modified: 1796811815128
       sortKey: -1796800555102
       description: Service health check
     children:
@@ -185,11 +241,25 @@ collection:
         meta:
           id: req_ff484e01bc1b4c72863b7b0cf717b63c
           created: 1796800555103
-          modified: 1796800555103
+          modified: 1796811814053
           isPrivate: false
           description: Returns the API's health status.
           sortKey: -1796800555103
         method: GET
+        scripts:
+          afterResponse: >-
+            // Test HTTP Response code is expected 200
+
+            insomnia.test('Status code is 200', () => {
+              insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+
+            // Test response body contains 'Accounts API'
+
+            insomnia.test("Body contains 'Accounts API'", () => {
+              insomnia.expect(insomnia.response.text()).to.include('Accounts API');
+            });
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -203,13 +273,13 @@ cookieJar:
   meta:
     id: jar_0148ef329a72ce2725844570aa3d9d9a5b7fee3f
     created: 1796797535949
-    modified: 1796806677800
+    modified: 1796811936708
 environments:
   name: Base Environment
   meta:
     id: env_0148ef329a72ce2725844570aa3d9d9a5b7fee3f
     created: 1796797535948
-    modified: 1796806677801
+    modified: 1796811936708
     isPrivate: false
   data:
     base_url: "{{ _.scheme }}://{{ _.host }}{{ _.base_path }}"
@@ -218,14 +288,14 @@ environments:
       meta:
         id: env_e990b3192b544eaa9a5cd95beaf803e4
         created: 1796800555101
-        modified: 1796806677800
+        modified: 1796811936708
         isPrivate: false
         sortKey: 1796800555101
       data:
         scheme: http
         base_path: ""
         host: localhost:8081
-        accountId: ff79a598-b12e-4850-9a6c-be035d70af94
+        accountId: 5fa54ef8-5b32-4d5b-9f33-f66a2a8adb79
 spec:
   contents:
     openapi: 3.1.0
