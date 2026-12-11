@@ -331,7 +331,7 @@ spec:
     info:
       title: Accounts API
       description: Kong Bank account information and balances (workshop lab).
-      version: 1.1.0
+      version: 2.0.0
       contact:
         name: Accounts API Team
         email: accounts-api@example.com
@@ -441,17 +441,6 @@ spec:
                 application/json:
                   schema:
                     $ref: "#/components/schemas/ErrorResponse"
-        delete:
-          tags:
-            - accounts
-          operationId: deleteAccount
-          summary: Delete an account
-          description: Permanently removes the specified account. Cannot be undone.
-          parameters:
-            - $ref: "#/components/parameters/AccountId"
-          responses:
-            "204":
-              description: Account successfully deleted
       /accounts/{account_id}/debit:
         post:
           tags:
@@ -603,7 +592,7 @@ spec:
   meta:
     id: spc_99a891cbd793469b88dbbf6b8acdb4f9
     created: 1796797552119
-    modified: 1796812297266
+    modified: 1796952045981
 headers:
   - name: Content-Type
     value: application/json
